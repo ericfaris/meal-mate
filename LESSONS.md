@@ -141,3 +141,6 @@
   `favicon.png` (the PWA uses `public/icons/`), the finished PWA-migration
   plans, and stale Expo history in CLAUDE.md.
 - "ease-out-expo" in DESIGN.md/theme is an easing curve, not Expo.
+
+## 2026-12-06 — web container is non-root now
+- `meal-mate-web` was root + 5 re-added caps (CHOWN/SETUID/SETGID/NET_BIND_SERVICE/DAC_OVERRIDE) just to bind :80. Switched to `nginxinc/nginx-unprivileged:alpine` (uid 101, listens 8080, `PORT=8080` in the Dockerfile, host port 8600 unchanged) and dropped all caps. The `/etc/nginx/templates` envsubst still works there. Found by Sentinel's `container-baseline` check.

@@ -20,8 +20,11 @@ RUN npm run build
 RUN node scripts/inject-pwa.js
 
 # Production stage
-FROM nginx:alpine
+# Unprivileged nginx: runs as uid 101 (nginx), pid/temp paths under /tmp, listens on 8080.
+FROM nginxinc/nginx-unprivileged:alpine
+USER root
 RUN apk update && apk upgrade --no-cache
+USER 101
 # Optional: only feeds the image label (lab-deploy.sh passes it).
 ARG APP_VERSION=unknown
 
@@ -31,7 +34,7 @@ COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 LABEL org.opencontainers.image.version="${APP_VERSION}"
 LABEL org.opencontainers.image.title="Meal Mate Web"
 
-# nginx listens on ${PORT}, default 80; the lab compose maps host 8600 -> 80.
-ENV PORT=80
+# nginx listens on ${PORT}, default 8080 (unprivileged); the lab compose maps host 8600 -> 8080.
+ENV PORT=8080
 EXPOSE ${PORT}
 CMD ["nginx", "-g", "daemon off;"]
